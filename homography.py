@@ -1,3 +1,5 @@
+# author: victor wong
+
 import cv2
 import numpy as np
 
@@ -13,7 +15,7 @@ def mouse_callback(event, x, y, flags, param):
         cv2.circle(img, (x, y), 6, (0, 0, 255), -1)
         cv2.imshow("labelling", img)
 
-img_src = cv2.imread('1.jpg')
+img_src = cv2.imread('Image Samples/1.jpg')
 # adjust to 1000x1000 pixels, ~100x100 pixels per square (good enough for making informed choices?)
 img_src = cv2.resize(img_src, (1000, 1000), interpolation=cv2.INTER_AREA)
         
@@ -45,6 +47,6 @@ H, status = cv2.findHomography(pts_src, pts_dst)
 img_warped = cv2.warpPerspective(img_src, H, (width, height))
 
 cv2.imshow("Warped Image", img_warped)
-cv2.imwrite("warped_image.jpg", img_warped)
+cv2.imwrite("Image Results/warped_image.jpg", img_warped)
 cv2.waitKey(0)
 
