@@ -15,10 +15,14 @@ def mouse_callback(event, x, y, flags, param):
         # draw visual marker
         cv2.circle(img, (x, y), 6, (0, 0, 255), -1)
         cv2.imshow("labelling", img)
-        
+
+img = cv2.imread('Image Samples/1.jpg')
+# adjust to 1000x1000 pixels, ~100x100 pixels per square (good enough for making informed choices?)
+img = cv2.resize(img, (1000, 1000), interpolation=cv2.INTER_AREA)
+
 state = {
     "points": [],
-    "img": img_src.copy()
+    "img": img.copy()
 }
 
 cv2.namedWindow("labelling")
@@ -41,7 +45,7 @@ pts_dst = np.array(
 )
 
 H, status = cv2.findHomography(pts_src, pts_dst)
-img_warped = cv2.warpPerspective(img_src, H, (width, height))
+img_warped = cv2.warpPerspective(img, H, (width, height))
 
 cv2.imshow("Warped Image", img_warped)
 cv2.imwrite("Image Results/warped_image", img_warped)
@@ -57,15 +61,15 @@ def get_images():
 
 img_arr = get_images()
 
-for img in img_arr:
+for img_src in img_arr:
 
-    img_src = cv2.imread(f"Image Samples/{img}")
+    img = cv2.imread(f"Image Samples/{img_src}")
     # adjust to 1000x1000 pixels, ~100x100 pixels per square (good enough for making informed choices?)
-    img_src = cv2.resize(img_src, (1000, 1000), interpolation=cv2.INTER_AREA)
+    img = cv2.resize(img, (1000, 1000), interpolation=cv2.INTER_AREA)
             
     state = {
         "points": [],
-        "img": img_src.copy()
+        "img": img.copy()
     }
 
     cv2.namedWindow("labelling")
@@ -88,7 +92,7 @@ for img in img_arr:
     )
 
     H, status = cv2.findHomography(pts_src, pts_dst)
-    img_warped = cv2.warpPerspective(img_src, H, (width, height))
+    img_warped = cv2.warpPerspective(img, H, (width, height))
 
     cv2.imshow("Warped Image", img_warped)
     cv2.imwrite(f"Image Results/warped_image_{img}", img_warped)
