@@ -24,14 +24,14 @@ def get_images():
         if file.is_file() and file.suffix.lower() in {".jpg", ".jpeg"}
     ]
 
-warped_img_arr = get_images()
+warped_img_src_arr = get_images()
 
-for img in warped_img_arr:
-    img_src = cv2.imread(f"Image Results/{img}")
+for img_src in warped_img_src_arr:
+    img = cv2.imread(f"Image Results/{img_src}")
     
     # adjust to 1000x1000 pixels, ~100x100 pixels per square
-    img_src = cv2.resize(img_src, (1000, 1000), interpolation=cv2.INTER_AREA)
-    hsv = cv2.cvtColor(img_src, cv2.COLOR_BGR2HSV)
+    img = cv2.resize(img, (1000, 1000), interpolation=cv2.INTER_AREA)
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     white_mask = cv2.inRange(hsv, lower_white, upper_white)
     # white_mask = cv2.bitwise_not(white_mask) # flip mask from black to white
     green_mask = cv2.inRange(hsv, lower_green, upper_green)
@@ -41,19 +41,19 @@ for img in warped_img_arr:
         cv2.imshow("white mask", white_mask)
         cv2.imshow("green_mask", green_mask)
         cv2.imshow("overlap", overlap_mask)
-        cv2.imwrite(f"Image Results/Green and White Overlap Mask/gw_mask_{img}", overlap_mask)
-        cv2.imwrite(f"Image Results/White Masks/white_mask_{img}", white_mask)
-        cv2.imwrite(f"Image Results/Green Masks/HSV/green_mask_{img}", green_mask)
+        cv2.imwrite(f"Image Results/Green and White Overlap Mask/gw_mask_{img_src}", overlap_mask)
+        cv2.imwrite(f"Image Results/White Masks/white_mask_{img_src}", white_mask)
+        cv2.imwrite(f"Image Results/Green Masks/HSV/green_mask_{img_src}", green_mask)
         if cv2.waitKey(20) & 0xFF == 27:
             break
         
 # exploring a second avenue of color filtering using RGB and "excess green" concept
-for img in warped_img_arr:
-    img_src = cv2.imread(f"Image Results/{img}")
+for img_src in warped_img_src_arr:
+    img = cv2.imread(f"Image Results/{img_src}")
     
     # adjust to 1000x1000 pixels, ~100x100 pixels per square
-    img_src = cv2.resize(img_src, (1000, 1000), interpolation=cv2.INTER_AREA)
-    b, g, r = cv2.split(img_src.astype(np.float32))
+    img = cv2.resize(img, (1000, 1000), interpolation=cv2.INTER_AREA)
+    b, g, r = cv2.split(img.astype(np.float32))
     exg = 2*g - r - b
     green_mask = (exg > 30).astype(np.uint8) * 255
     while True:
