@@ -47,6 +47,6 @@ H, status = cv2.findHomography(pts_src, pts_dst)
 img_warped = cv2.warpPerspective(img_src, H, (width, height))
 
 cv2.imshow("Warped Image", img_warped)
-cv2.imwrite("Image Results/warped_image.jpg", img_warped)
+cv2.imwrite("Image Results/warped_image", img_warped)
 cv2.waitKey(0)
 
