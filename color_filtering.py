@@ -20,14 +20,14 @@ def get_images():
 
     # gets all .jpg and .jpeg files (case-insensitive)
     return [
-        file.name for file in folder_path.iterdir() 
+        str(file) for file in folder_path.iterdir() 
         if file.is_file() and file.suffix.lower() in {".jpg", ".jpeg"}
     ]
 
 warped_img_src_arr = get_images()
 
 for img_src in warped_img_src_arr:
-    img = cv2.imread(f"Image Results/{img_src}")
+    img = cv2.imread(img_src)
     
     # adjust to 1000x1000 pixels, ~100x100 pixels per square
     img = cv2.resize(img, (1000, 1000), interpolation=cv2.INTER_AREA)
@@ -41,15 +41,15 @@ for img_src in warped_img_src_arr:
         cv2.imshow("white mask", white_mask)
         cv2.imshow("green_mask", green_mask)
         cv2.imshow("overlap", overlap_mask)
-        cv2.imwrite(f"Image Results/Green and White Overlap Mask/gw_mask_{img_src}", overlap_mask)
-        cv2.imwrite(f"Image Results/White Masks/white_mask_{img_src}", white_mask)
-        cv2.imwrite(f"Image Results/Green Masks/HSV/green_mask_{img_src}", green_mask)
+        cv2.imwrite(f"Image Results/Green and White Overlap Mask/gw_mask_{Path(img_src).name}", overlap_mask)
+        cv2.imwrite(f"Image Results/White Masks/white_mask_{Path(img_src).name}", white_mask)
+        cv2.imwrite(f"Image Results/Green Masks/HSV/green_mask_{Path(img_src).name}", green_mask)
         if cv2.waitKey(20) & 0xFF == 27:
             break
         
 # exploring a second avenue of color filtering using RGB and "excess green" concept
 for img_src in warped_img_src_arr:
-    img = cv2.imread(f"Image Results/{img_src}")
+    img = cv2.imread(img_src)
     
     # adjust to 1000x1000 pixels, ~100x100 pixels per square
     img = cv2.resize(img, (1000, 1000), interpolation=cv2.INTER_AREA)
@@ -58,7 +58,7 @@ for img_src in warped_img_src_arr:
     green_mask = (exg > 30).astype(np.uint8) * 255
     while True:
         cv2.imshow("green_mask", green_mask)
-        cv2.imwrite(f"Image Results/Green Masks/ExG/green_mask_{img}", green_mask)
+        cv2.imwrite(f"Image Results/Green Masks/ExG/green_mask_{Path(img_src).name}", green_mask)
         if cv2.waitKey(20) & 0xFF == 27:
             break
     
