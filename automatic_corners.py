@@ -2,6 +2,7 @@
 
 import cv2
 import numpy as np
+from pathlib import Path
 
 def find_largest_chunk(mat: cv2.typing.MatLike):
     _, binary = cv2.threshold(mat, 127, 255, cv2.THRESH_BINARY)
@@ -30,54 +31,71 @@ def find_largest_chunk(mat: cv2.typing.MatLike):
 #     kp_non_max = (cv2.KeyPoint_convert(kp_non_max)).astype(int)  # float np.array of Nx2 (array of x,y points)
 #     return kp_non_max #.astype(np.int)
 
-img = cv2.imread('Image Samples/1.jpg')
+def get_images():
+    folder_path = Path("Image Samples")
 
-# shrink because too large on screen for visual
-img = cv2.resize(img, None, fx=0.3, fy=0.3)
-gray = cv2.cvtColor(img, cv2.IMREAD_GRAYSCALE)
+    # gets all .jpg and .jpeg files (case-insensitive)
+    return [
+        str(file) for file in folder_path.iterdir() 
+        if file.is_file() and file.suffix.lower() in {".jpg", ".jpeg"}
+    ]
 
-# remove light noise
-blurred = cv2.GaussianBlur(gray, (7, 7), 0)
+original_arr = get_images()
 
-# detect edges
-edges = cv2.Canny(blurred, 20, 40)
+for img_src in original_arr:
+    img = cv2.imread(img_src)
 
-kernel = np.ones((5, 5), np.uint8)
+    # shrink because too large on screen for visual
+    img = cv2.resize(img, None, fx=0.3, fy=0.3)
+    gray = cv2.cvtColor(img, cv2.IMREAD_GRAYSCALE)
 
-# main square + noise in the background
-dilated = cv2.dilate(edges, kernel, iterations=1)
+    # remove light noise
+    blurred = cv2.GaussianBlur(gray, (7, 7), 0)
 
-# keep only the main square
-large_comp = find_largest_chunk(dilated)
+    # detect edges
+    edges = cv2.Canny(blurred, 20, 40)
 
-fill = large_comp.copy()
-contours, _ = cv2.findContours(fill, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    kernel = np.ones((5, 5), np.uint8)
 
-# fill to get a square
-cv2.drawContours(fill, contours, -1, 255, thickness=cv2.FILLED)
-contours, _ = cv2.findContours(fill, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    # main square + noise in the background
+    dilated = cv2.dilate(edges, kernel, iterations=1)
 
-# for visual purposes only, show the perimeter of the result of the dilation
-outline = np.zeros_like(fill)
-cv2.drawContours(outline, contours, -1, 255, thickness=2) # this time, find the perimeter
+    # keep only the main square
+    large_comp = find_largest_chunk(dilated)
+
+    fill = large_comp.copy()
+    contours, _ = cv2.findContours(fill, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+    # fill to get a square
+    cv2.drawContours(fill, contours, -1, 255, thickness=cv2.FILLED)
+    contours, _ = cv2.findContours(fill, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+    # for visual purposes only, show the perimeter of the result of the dilation
+    outline = np.zeros_like(fill)
+    cv2.drawContours(outline, contours, -1, 255, thickness=2) # this time, find the perimeter
 
 
-# approximating a 4-sided polygon and extracting corners using approxPolyN
-square = np.zeros_like(fill)
-for contour in contours:
-    # flatten sides into straight lines; make less bumpy
-    # use arcLength of contour for relativity to whole side for scale
-    peri = cv2.arcLength(contour, True)
-    cleaned = cv2.approxPolyDP(contour, 0.05 * peri, True)
-    
-    # estimate a 4 sided polygon
-    corners = cv2.approxPolyN(cleaned, nsides=4)
-    cv2.drawContours(square, [corners], -1, 255, 2)
-    print(corners)
+    # approximating a 4-sided polygon and extracting corners using approxPolyN
+    square = np.zeros_like(fill)
+    for contour in contours:
+        # flatten sides into straight lines; make less bumpy
+        # use arcLength of contour for relativity to whole side for scale
+        peri = cv2.arcLength(contour, True)
+        cleaned = cv2.approxPolyDP(contour, 0.05 * peri, True)
+        
+        # estimate a 4 sided polygon
+        corners = cv2.approxPolyN(cleaned, nsides=4)
+        cv2.drawContours(square, [corners], -1, 255, 2)
+        print(corners)
+        
+    original_copy = img.copy()
+    original_copy[square > 0] = (255, 0, 0)
 
-cv2.imshow('filled', fill)
-cv2.imshow('largest_component', large_comp)
-cv2.imshow('contours', outline)
-cv2.imshow('square extraction', square)
-cv2.waitKey(0)
-cv2.destroyAllWindows()
+    cv2.imshow("filled", fill)
+    cv2.imshow("largest_component", large_comp)
+    cv2.imshow("contours", outline)
+    cv2.imshow("square extraction", square)
+    cv2.imshow("original with square overlay", original_copy)
+    cv2.imwrite(f"Image Results/Perimeter/perimeter_{Path(img_src).name}", original_copy)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
